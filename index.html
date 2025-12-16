@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCD ↔ MLD Converter</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-exchange-alt"></i> MCD ↔ MLD Converter</h1>
+            <p class="subtitle">Convert between Merise Conceptual Data (MCD) and Physical Data (MLD) models</p>
+            <p class="server-status"><i class="fas fa-desktop"></i> Client-side conversion - No server required</p>
+        </header>
+
+        <div class="converter">
+            <div class="input-section">
+                <div class="section-header">
+                    <h3>Input <span id="inputLines" class="line-counter">0 lines</span></h3>
+                    <div class="mode-selector">
+                        <select id="mode">
+                            <option value="mcd_to_mld">MCD → MLD</option>
+                            <option value="mld_to_mcd">MLD → MCD</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea id="input" placeholder="Paste your MCD or MLD here..." oninput="updateLineCount('input')"></textarea>
+                <div class="actions">
+                    <button onclick="clearText('input')" class="btn-clear">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                    <button onclick="pasteText('input')" class="btn-paste">
+                        <i class="fas fa-paste"></i> Paste
+                    </button>
+                </div>
+            </div>
+
+            <div class="convert-button">
+                <button onclick="convert()" id="convertBtn">
+                    <i class="fas fa-sync-alt"></i> Convert
+                    <span id="directionArrow">→</span>
+                </button>
+            </div>
+
+            <div class="output-section">
+                <div class="section-header">
+                    <h3>Output <span id="outputLines" class="line-counter">0 lines</span></h3>
+                    <div class="copy-button">
+                        <button onclick="copyText()" class="btn-copy">
+                            <i class="far fa-copy"></i> Copy
+                        </button>
+                        <button onclick="downloadText()" class="btn-download">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+                <textarea id="output" placeholder="Result will appear here..." readonly oninput="updateLineCount('output')"></textarea>
+                <div class="status" id="status"></div>
+            </div>
+        </div>
+
+        <div class="help-section">
+            <details>
+                <summary><i class="fas fa-question-circle"></i> Formatting Guide</summary>
+                <div class="help-content">
+                    <div class="help-column">
+                        <h4><i class="fas fa-arrow-right"></i> MCD Format</h4>
+                        <ul>
+                            <li><strong>Entities:</strong> UPPERCASE (ex: CLIENT)</li>
+                            <li><strong>Attributes:</strong> Indented with spaces or tabs</li>
+                            <li><strong>Primary keys:</strong> Start with "id_" (ex: id_client)</li>
+                            <li><strong>Foreign keys:</strong> Start with "#" (ex: #id_client)</li>
+                        </ul>
+                        <pre>ENTITE
+  id_entite
+  attribut1
+  attribut2
+  #id_autre_entite</pre>
+                    </div>
+                    <div class="help-column">
+                        <h4><i class="fas fa-arrow-left"></i> MLD Format</h4>
+                        <ul>
+                            <li><strong>Tables:</strong> Start with "TABLE" (ex: TABLE CLIENT)</li>
+                            <li><strong>Columns:</strong> Start with "-" or "*"</li>
+                            <li><strong>Data types:</strong> After column name (ex: VARCHAR(100))</li>
+                            <li><strong>Constraints:</strong> PRIMARY KEY, FOREIGN KEY, etc.</li>
+                        </ul>
+                        <pre>TABLE ENTITE
+  - id_entite INTEGER PRIMARY KEY
+  - attribut1 VARCHAR(100)
+  - attribut2 DATE
+  - #id_autre_entite INTEGER</pre>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <div class="examples">
+            <div class="example-section">
+                <h3><i class="fas fa-lightbulb"></i> Quick Examples</h3>
+                <div class="example-cards">
+                    <div class="card" onclick="loadExample('mcd')">
+                        <h4>MCD Example</h4>
+                        <pre>CLIENT
+  id_client
+  nom
+  prenom
+  email
+
+COMMANDE
+  id_commande
+  date
+  montant
+  #id_client</pre>
+                    </div>
+                    <div class="card" onclick="loadExample('mld')">
+                        <h4>MLD Example</h4>
+                        <pre>TABLE CLIENT
+  - id_client INTEGER PRIMARY KEY
+  - nom VARCHAR(100)
+  - prenom VARCHAR(100)
+  - email VARCHAR(255)
+
+TABLE COMMANDE
+  - id_commande INTEGER PRIMARY KEY
+  - date DATE
+  - montant DECIMAL(10,2)
+  - #id_client INTEGER FOREIGN KEY</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
